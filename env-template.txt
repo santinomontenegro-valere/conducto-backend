@@ -1,0 +1,49 @@
+# Application Configuration
+NODE_ENV=development
+PORT=3000
+APP_ORIGINS=http://localhost:3000,http://localhost:3001
+APP_CLUSTERING=false
+
+# Project Configuration
+PROJECT_NAME=Conducto Backend
+PROJECT_DESCRIPTION=LLM-driven orchestrated agent workflows using Amazon Bedrock
+PROJECT_VERSION=0.0.1
+
+# Swagger Configuration
+SWAGGER_USERNAME=admin
+SWAGGER_PASSWORD=admin123
+
+# PostgreSQL Database Configuration
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_USERNAME=postgres
+POSTGRES_PASSWORD=password
+POSTGRES_DBNAME=conducto
+
+# SendGrid Configuration
+SENDGRID_APIKEY=your_sendgrid_api_key_here
+
+# Mailer Configuration
+MAILER_EMAIL=noreply@conducto.com
+
+# S3 Configuration
+S3_ACCESSKEY=your_iam_user_access_key_here
+S3_SECRET=your_iam_user_secret_key_here
+S3_BUCKET=conducto-dev-781486768472
+S3_REGION=eu-north-1
+
+# AWS Configuration
+AWS_REGION=eu-north-1
+AWS_ACCESSKEYID=your_iam_user_access_key_here
+AWS_SECRETACCESSKEY=your_iam_user_secret_key_here
+
+# Agent Configuration
+AGENT_TEMPERATURE=0.7
+AGENT_TOPP=0.9
+AGENT_TOPK=50
+AGENT_MAXLENGTH=4000
+AGENT_CTIONGROUPNAMEMAXLENGTH=100
+AGENT_INSTRUCTIONMIN=10
+AGENT_INSTRUCTIONMAX=2000
+AGENT_IDLETTL=300
+AGENT_ROLEARN=arn:aws:iam::781486768472:role/ConductoAgentRole
