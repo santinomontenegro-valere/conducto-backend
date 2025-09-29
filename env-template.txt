@@ -30,10 +30,10 @@ MAILER_EMAIL=noreply@conducto.com
 S3_ACCESSKEY=your_iam_user_access_key_here
 S3_SECRET=your_iam_user_secret_key_here
 S3_BUCKET=conducto-dev-781486768472
-S3_REGION=eu-north-1
+S3_REGION=us-east-1
 
 # AWS Configuration
-AWS_REGION=eu-north-1
+AWS_REGION=us-east-1
 AWS_ACCESSKEYID=your_iam_user_access_key_here
 AWS_SECRETACCESSKEY=your_iam_user_secret_key_here
 

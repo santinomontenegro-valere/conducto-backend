@@ -35,6 +35,13 @@ export class WorkflowService implements IWorkflowService {
       data.agentIds.map((id) => this.agentService.findById(id)),
     );
 
+    console.log('WorkflowService.create - Found collaborator agents:', JSON.stringify(collaboratorAgents.map(agent => ({
+      id: agent.id,
+      name: agent.name,
+      aliasArn: agent.aliasArn,
+      agentId: agent.agentId
+    })), null, 2));
+
     const { agentId, agentAliasId, aliasArn } =
       await this.bedrockAgentService.createSupervisorAgent(
         {

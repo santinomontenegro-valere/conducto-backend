@@ -45,6 +45,8 @@ export class BedrockAgentService implements IBedrockAgentService {
   ): Promise<{ agentId: string; agentAliasId: string; aliasArn: string }> {
     const bedrockAgentName = sanitizeString(data.name);
 
+    console.log('BedrockAgentService.createBedrockAgent - Creating regular agent with foundation model:', data.foundationModel);
+
     const createAgentResponse = await this.bedrockControlClient.send(
       new CreateAgentCommand({
         agentName: bedrockAgentName,
@@ -59,6 +61,11 @@ export class BedrockAgentService implements IBedrockAgentService {
         agentResourceRoleArn: this.rootConfig.AGENT.ROLEARN,
       }),
     );
+
+    console.log('BedrockAgentService.createBedrockAgent - Created agent response:', {
+      agentId: createAgentResponse.agent.agentId,
+      foundationModel: createAgentResponse.agent.foundationModel
+    });
 
     const agentId = createAgentResponse.agent.agentId;
 
@@ -317,6 +324,8 @@ export class BedrockAgentService implements IBedrockAgentService {
   ): Promise<{ agentId: string; agentAliasId: string; aliasArn: string }> {
     const bedrockAgentName = sanitizeString(data.name);
 
+    console.log('BedrockAgentService.createSupervisorAgent - Creating supervisor agent with foundation model:', data.foundationModel);
+
     const createAgentResponse = await this.bedrockControlClient.send(
       new CreateAgentCommand({
         agentName: bedrockAgentName,
@@ -332,6 +341,11 @@ export class BedrockAgentService implements IBedrockAgentService {
         agentCollaboration: 'SUPERVISOR',
       }),
     );
+
+    console.log('BedrockAgentService.createSupervisorAgent - Created agent response:', {
+      agentId: createAgentResponse.agent.agentId,
+      foundationModel: createAgentResponse.agent.foundationModel
+    });
 
     const agentId = createAgentResponse.agent.agentId;
     await this.waitForAgentCreation(agentId);
@@ -351,9 +365,24 @@ export class BedrockAgentService implements IBedrockAgentService {
     agentId: string,
     collaboratorAgents: Agent[],
   ): Promise<void> {
+    console.log('BedrockAgentService.associateCollaborators - Starting association for agentId:', agentId);
+    console.log('BedrockAgentService.associateCollaborators - Collaborator agents:', JSON.stringify(collaboratorAgents.map(agent => ({
+      id: agent.id,
+      name: agent.name,
+      aliasArn: agent.aliasArn,
+      agentId: agent.agentId
+    })), null, 2));
+
     if (collaboratorAgents.length > 0) {
-      const associationPromises = collaboratorAgents.map((collaborator) => {
+      const associationPromises = collaboratorAgents.map((collaborator, index) => {
+        console.log(`BedrockAgentService.associateCollaborators - Processing collaborator ${index + 1}:`, {
+          name: collaborator.name,
+          aliasArn: collaborator.aliasArn,
+          agentId: collaborator.agentId
+        });
+
         if (!collaborator.aliasArn) {
+          console.error(`BedrockAgentService.associateCollaborators - Missing aliasArn for collaborator:`, collaborator.name);
           throw new ConductoInternalException(
             `Collaborator agent ${collaborator.name} must have an alias ARN to be associated`,
           );
@@ -375,10 +404,17 @@ export class BedrockAgentService implements IBedrockAgentService {
       });
 
       const results = await Promise.allSettled(associationPromises);
+      console.log('BedrockAgentService.associateCollaborators - Association results:', results.map((result, index) => ({
+        index: index + 1,
+        status: result.status,
+        reason: result.status === 'rejected' ? result.reason?.message : 'success'
+      })));
+
       for (const result of results) {
         if (result.status === 'rejected') {
+          console.error('BedrockAgentService.associateCollaborators - Association failed:', result.reason);
           throw new ConductoInternalException(
-            `Failed to associate a collaborator agent`,
+            `Failed to associate a collaborator agent: ${result.reason?.message || 'Unknown error'}`,
           );
         }
       }
